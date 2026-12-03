@@ -1,29 +1,32 @@
-import React, { useEffect, useState } from 'react';
-import axios from 'axios';
-import styles from '../component/EnterMain.module.css'
+import { useEffect, useState } from 'react';
+import { reservationService, sessionManager } from '../services';
+import styles from './EnterMain.module.css';
 
 function EnterMain() {
   const [dataList, setDataList] = useState([]);
-  const enterpriseName = localStorage.getItem('enterpriseName');
+  const enterpriseName = sessionManager.getEnterpriseName();
 
   useEffect(() => {
-    if (enterpriseName) {
-      axios
-        .get('https://tukdoctor.shop/api/history/enterprise', {
-          params: {
-            enterpriseName: enterpriseName,
-          },
-        })
-        .then((response) => {
-          const newData = response.data;
-          console.log(newData);
-          newData.sort((a, b) => (a.historyTime > b.historyTime ? -1 : 1));
-          setDataList(newData);
-        })
-        .catch((error) => {
-          console.error(error);
-        });
+    if (!enterpriseName) {
+      return undefined;
     }
+
+    const controller = new AbortController();
+
+    reservationService
+      .fetchEnterpriseHistory(enterpriseName, { signal: controller.signal })
+      .then((records) => {
+        setDataList(records);
+      })
+      .catch((error) => {
+        if (error?.code !== 'REQUEST_CANCELED') {
+          setDataList([]);
+        }
+      });
+
+    return () => {
+      controller.abort();
+    };
   }, [enterpriseName]);
 
   return (
@@ -33,7 +36,10 @@ function EnterMain() {
           <h1>{enterpriseName} 예약내역</h1>
           <ul>
             {dataList.map((data, index) => (
-              <li className={styles.enterlist}>
+              <li
+                key={`${data.username}-${data.doctorname}-${data.historyTime}-${index}`}
+                className={styles.enterlist}
+              >
                 <p>예약환자: {data.username}</p>
                 <p>의사: {data.doctorname}</p>
                 <p>예약 시간: {data.historyTime}</p>

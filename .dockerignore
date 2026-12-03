@@ -1,0 +1,13 @@
+.git
+.github
+.claude
+.codex
+.gemini
+node_modules
+build
+coverage
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
