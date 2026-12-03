@@ -1,12 +1,13 @@
-import { Link } from 'react-router-dom'
-import LogoImg from '../img/heydoctor.png'
-import styles from '../component/SubHeader.module.css'
+import { Link } from 'react-router-dom';
+import { ROUTES } from '../config/routes';
+import LogoImg from '../img/heydoctor.png';
+import styles from './SubHeader.module.css';
 
 function SubHeader() {
   return (
     <div className={styles.subheader}>
-      <Link to="/">
-        <img src={LogoImg} alt='logo' className={styles.logo}></img>
+      <Link to={ROUTES.HOME}>
+        <img src={LogoImg} alt="HeyDoctor 로고" className={styles.logo} />
       </Link>
     </div>
   );

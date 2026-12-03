@@ -1,28 +1,20 @@
-import { Link } from 'react-router-dom';
-import join from '../img/join.png';
-import styles from '../component/Choosejoin.module.css';
-import member from '../img/member.png';
-import enter from '../img/enter.png';
+import { ROUTES } from '../config/routes';
+import joinImg from '../img/join.png';
+import AuthChoiceCard from './AuthChoiceCard';
+import styles from './Choosejoin.module.css';
 
 function Choosejoin() {
-  return(
-    <div className={styles.bg}>
-      <div className={styles.join}>
-        <img src={join} alt="가입"></img>
-      </div>
-      <span className={styles.chosbtn}>
-        <Link to="/memjoin">
-          <button className={styles.mem}>
-            <img src={member} alt='rec' className={styles.memrec}></img>
-            회원가입</button>
-        </Link>
-        <Link to="/entjoin">
-          <button className={styles.enter}>
-            <img src={enter} alt='rec' className={styles.entrec}></img>
-            기업가입</button>
-        </Link>
-      </span>
-    </div>
+  return (
+    <AuthChoiceCard
+      styles={styles}
+      headerClassName="join"
+      bannerSrc={joinImg}
+      bannerAlt="가입"
+      memberRoute={ROUTES.MEMBER_JOIN}
+      memberLabel="회원가입"
+      enterpriseRoute={ROUTES.ENTERPRISE_JOIN}
+      enterpriseLabel="기업가입"
+    />
   );
 }
 

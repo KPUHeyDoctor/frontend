@@ -1,70 +1,60 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import MainPage from './page/MainPage.jsx';
-import EntMainPage from './page/EntMainPage.jsx';
-import ChooseLogin from './page/ChooseLogin.jsx';
-import ChooseJoin from './page/ChooseJoin.jsx';
-import MemberLogin from './page/MemberLogin.jsx';
-import EnterLogin from './page/EnterLogin.jsx';
-import MemberJoin from './page/MemberJoin.jsx';
-import EnterJoin from './page/EnterJoin.jsx';
-
-import Resdoc from './component/Reserdoc.jsx'
-
-import ReserDoc from './page/ReserDoc.jsx';
-import ReserTime from './page/ReserTime.jsx';
-import MyPage from './page/MyPage.jsx';
-// import MapCateAll from './page/MapCateAll.jsx';
-// import MapCateNae from './page/MapCateNae.jsx';
-// import MapCateEbin from './page/MapCateEbin.jsx';
-// import MapCateKids from './page/MapCateKids.jsx';
-// import MapCateBone from './page/MapCateBone.jsx';
-
-import DoctorModal from './page/ReserDoc.jsx'
-import TimeModal from './page/ReserTime.jsx';
-
-import ChatNaePage from './page/ChatNaePage.jsx';
-import ChatEbinPage from './page/ChatEbinPage.jsx';
-import ChatKidsPage from './page/ChatKidsPage.jsx';
-import ChatBonePage from './page/ChatBonePage.jsx';
-
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { HOSPITAL_CATEGORIES } from './config/constants';
+import { ROUTES } from './config/routes';
+import Reserdoc from './component/Reserdoc';
+import CategoryHospitalPage from './page/CategoryHospitalPage';
+import ChooseJoin from './page/ChooseJoin';
+import ChooseLogin from './page/ChooseLogin';
+import EnterJoin from './page/EnterJoin';
+import EnterLogin from './page/EnterLogin';
+import EntMainPage from './page/EntMainPage';
+import HospitalMapPage from './page/HospitalMapPage';
+import MainPage from './page/MainPage';
+import MemberJoin from './page/MemberJoin';
+import MemberLogin from './page/MemberLogin';
+import MyPage from './page/MyPage';
+import ReserDoc from './page/ReserDoc';
+import ReserTime from './page/ReserTime';
 
 function App() {
-
-  return(
+  return (
     <BrowserRouter>
       <Routes>
+        <Route path={ROUTES.HOME} element={<MainPage />} />
+        <Route path={ROUTES.MAP} element={<HospitalMapPage />} />
+        <Route path={ROUTES.ENTERPRISE_MAIN} element={<EntMainPage />} />
+        <Route path={ROUTES.CHOOSE_LOGIN} element={<ChooseLogin />} />
+        <Route path={ROUTES.CHOOSE_JOIN} element={<ChooseJoin />} />
+        <Route path={ROUTES.MEMBER_LOGIN} element={<MemberLogin />} />
+        <Route path={ROUTES.ENTERPRISE_LOGIN} element={<EnterLogin />} />
+        <Route path={ROUTES.MEMBER_JOIN} element={<MemberJoin />} />
+        <Route path={ROUTES.ENTERPRISE_JOIN} element={<EnterJoin />} />
 
-        <Route path="/reserdoc" element={<Resdoc />}/>
-        <Route path="/doctormodal" element={<DoctorModal />}/>
-        <Route path="/timemodal" element={<TimeModal />} />
+        <Route path={ROUTES.RESERVE_DOC_LEGACY} element={<Reserdoc />} />
+        <Route path={ROUTES.RESERVE_DOC} element={<ReserDoc />} />
+        <Route path={ROUTES.DOCTOR_MODAL} element={<ReserDoc />} />
+        <Route path={ROUTES.RESERVE_TIME} element={<ReserTime />} />
+        <Route path={ROUTES.TIME_MODAL} element={<ReserTime />} />
+        <Route path={ROUTES.MY_PAGE} element={<MyPage />} />
 
-        <Route path="/" element={<MainPage />}/>
-        <Route path="/EntMainPage" element={<EntMainPage/>}/>
-        <Route path="/choologin" element={<ChooseLogin />}/>
-        <Route path="/choojoin" element={<ChooseJoin />}/>
-        <Route path="/memlog" element={<MemberLogin />}/>
-        <Route path="/entlog" element={<EnterLogin />}/>
-        <Route path="/memjoin" element={<MemberJoin />}/>
-        <Route path="/entjoin" element={<EnterJoin />}/>
-        <Route path="/reser" element={<ReserDoc />}/>
-        <Route path="/date" element={<ReserTime />}/>
-        <Route path="/mypage" element={<MyPage />}/>
-
-        {/* <Route path='/categories/all' element={<MapCateAll />} />
-        <Route path='/categories/nae' element={<MapCateNae />} />
-        <Route path='/categories/ebin' element={<MapCateEbin />} />
-        <Route path='/categories/kids' element={<MapCateKids />} />
-        <Route path='/categories/bone' element={<MapCateBone />} /> */}
-
-        {/* 챗봇 */}
-        <Route path='/categories/nae/sughospital' element={<ChatNaePage />} />
-        <Route path='/categories/ebin/sughospital' element={<ChatEbinPage />} />
-        <Route path='/categories/kids/sughospital' element={<ChatKidsPage />} />
-        <Route path='/categories/bone/sughospital' element={<ChatBonePage />} />
-
+        <Route
+          path={ROUTES.CHAT_NAE}
+          element={<CategoryHospitalPage category={HOSPITAL_CATEGORIES.NAE} />}
+        />
+        <Route
+          path={ROUTES.CHAT_EBIN}
+          element={<CategoryHospitalPage category={HOSPITAL_CATEGORIES.EBIN} />}
+        />
+        <Route
+          path={ROUTES.CHAT_KIDS}
+          element={<CategoryHospitalPage category={HOSPITAL_CATEGORIES.KIDS} />}
+        />
+        <Route
+          path={ROUTES.CHAT_BONE}
+          element={<CategoryHospitalPage category={HOSPITAL_CATEGORIES.BONE} />}
+        />
       </Routes>
     </BrowserRouter>
-    
   );
 }
 

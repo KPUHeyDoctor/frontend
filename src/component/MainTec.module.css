@@ -1,97 +1,98 @@
-.tec {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: space-around;
-  margin: 20px;
-  background-color: #FFF;
-  width: 100%;
-  min-height: fit-content;
-}
-
-.tec .tec1 {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  margin: 50px;
-}
-
-.tec .tec2 {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  margin: 50px;
-}
-
-.tec .tec3 {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  margin: 50px;
-}
-
 @font-face {
   font-family: 'NotoSerif';
   src: url('../font/NotoSerif-Bold.ttf');
 }
 
-.tec .tec1 .tec1_1 {
+.tec {
+  width: min(92%, 1280px);
+  margin: clamp(24px, 4vw, 48px) auto;
+  padding: 0 8px;
+  background-color: #ffffff;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 3vw, 36px);
+  align-items: stretch;
+}
+
+.tec1,
+.tec2,
+.tec3 {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 20px 16px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.tec1 img,
+.tec2 img,
+.tec3 img {
+  max-width: min(100%, 240px);
+  height: auto;
+  object-fit: contain;
+}
+
+.tec1_1,
+.tec2_1,
+.tec3_1 {
+  display: inline-flex;
   justify-content: center;
   align-items: center;
-  font-family: 'NotoSerif';
-  font-size: 20px;
+  width: 100%;
+  max-width: 260px;
+  min-height: 48px;
+  padding: 12px 20px;
+  font-family: 'NotoSerif', serif;
+  font-size: clamp(1rem, 1.5vw, 1.15rem);
   font-weight: 600;
-  border: none;
-  padding: 15px 25px;
-  width: 300px;
+  color: #1f2937;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
   border-radius: 10px;
-  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
-  text-decoration: none;
-  transition: 0.25s;
-}
-
-.tec .tec1 .tec1_1:hover {
-  transform: scale(1.1);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
   cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.tec .tec2 .tec2_1 {
-  font-family: 'NotoSerif';
-  font-size: 20px;
-  font-weight: 600;
-  border: none;
-  padding: 15px 25px;
-  width: 300px;
-  border-radius: 10px;
-  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
-  text-decoration: none;
-  transition: 0.25s;
+.tec1_1:hover,
+.tec2_1:hover,
+.tec3_1:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.16);
 }
 
-.tec .tec2 .tec2_1:hover {
-  transform: scale(1.1);
-  cursor: pointer;
+.tec1_1:active,
+.tec2_1:active,
+.tec3_1:active {
+  transform: scale(0.98);
 }
 
-.tec .tec3 .tec3_1 {
-  font-family: 'NotoSerif';
-  font-size: 20px;
-  font-weight: 600;
-  border: none;
-  padding: 15px 25px;
-  width: 300px;
-  border-radius: 10px;
-  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
-  text-decoration: none;
-  transition: 0.25s;
+@media (max-width: 1024px) {
+  .tec {
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  }
 }
 
-.tec .tec3 .tec3_1:hover {
-  transform: scale(1.1);
-  cursor: pointer;
+@media (max-width: 640px) {
+  .tec {
+    width: 94%;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .tec1,
+  .tec2,
+  .tec3 {
+    padding: 18px 16px;
+  }
+
+  .tec1_1,
+  .tec2_1,
+  .tec3_1 {
+    max-width: 100%;
+  }
 }

@@ -1,128 +1,117 @@
 import { useState } from 'react';
-import axios from 'axios';
-import styles from '../component/EntJoin.module.css';
-import join from '../img/join.png';
+import { useNavigate } from 'react-router-dom';
+import { ROUTES } from '../config/routes';
+import { AuthValidator } from '../domain/AuthValidator';
+import { authService } from '../services';
+import joinImg from '../img/join.png';
+import styles from './EntJoin.module.css';
 
 function EntJoin() {
+  const navigate = useNavigate();
   const [enter, setEnter] = useState({
     enterpriseName: '',
     enterpriseId: '',
     enterprisePw: '',
     enterprisePwToCheck: '',
   });
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const checkPw = () => {
-    const invalid = enter.enterprisePw === enter.enterprisePwToCheck;
-    // isPwValid 상태 변수를 제거하고 대신에 invalid 값을 사용
-    // setIsPwValid(invalid);
-    return invalid;
+  const handleChange = (field) => (event) => {
+    setEnter((prev) => ({ ...prev, [field]: event.target.value }));
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    // 모든 필드가 정확히 입력되었는지 확인
-    for (let key in enter) {
-      if (!enter[key]) {
-        alert(`${key}를 입력해주세요.`);
-        return;
-      }
-    }
-
-    // 비밀번호 일치 여부 확인
-    if (enter.enterprisePw !== enter.enterprisePwToCheck) {
-      alert('비밀번호가 일치하지 않습니다.');
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    if (isSubmitting) {
       return;
     }
 
-    joinClick();
-  };
+    const validation = AuthValidator.validateEnterpriseJoin(enter);
+    if (!validation.valid) {
+      alert(validation.message);
+      return;
+    }
 
-  const joinClick = async () => {
+    setIsSubmitting(true);
     try {
-      const url = 'https://tukdoctor.shop/api/join/enterprise';
-      const data = {
-        enterpriseName: enter.enterpriseName,
-        enterpriseId: enter.enterpriseId,
-        enterprisePw: enter.enterprisePw,
-      };
-
-      const res = await axios.post(url, data);
-
-      if (res.data.message === 'ok') {
-        localStorage.setItem('enterpriseName', enter.enterpriseName);
-
+      const result = await authService.joinEnterprise(validation.payload);
+      if (result.ok) {
         alert('회원가입이 완료되었습니다.');
-        window.location.replace('/entlog');
+        navigate(ROUTES.ENTERPRISE_LOGIN, { replace: true });
       } else {
-        alert('회원가입에 실패했습니다. 다시 시도해주세요.');
+        alert(result.message);
       }
-    } catch (err) {
-      console.log(err);
+    } catch (error) {
+      alert(error?.message || '회원가입 중 오류가 발생했습니다.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   return (
     <div className={styles.bg}>
       <div className={styles.join}>
-        <img src={join} alt="회원가입" />
+        <img src={joinImg} alt="회원가입" />
       </div>
 
       <form onSubmit={handleSubmit}>
-        <h4 htmlFor="hosname" className={styles.name}>이름</h4>
+        <h4 className={styles.name}>
+          <label htmlFor="enterprise-join-name">이름</label>
+        </h4>
         <input
-          type="name"
-          id="name"
+          type="text"
+          id="enterprise-join-name"
           className={styles.hosname}
           value={enter.enterpriseName}
           required
+          autoComplete="organization"
           placeholder="병원 이름"
-          onChange={(e) => {
-            setEnter({ ...enter, enterpriseName: e.target.value });
-          }}
+          onChange={handleChange('enterpriseName')}
         />
 
-        <h4 htmlFor="hosid" className={styles.id}>병원아이디</h4>
+        <h4 className={styles.id}>
+          <label htmlFor="enterprise-join-id">병원아이디</label>
+        </h4>
         <input
-          type="id"
-          id="id"
+          type="text"
+          id="enterprise-join-id"
           className={styles.hosid}
           value={enter.enterpriseId}
           required
+          autoComplete="username"
           placeholder="HeyDoctor"
-          onChange={(e) => {
-            setEnter({ ...enter, enterpriseId: e.target.value });
-          }}
+          onChange={handleChange('enterpriseId')}
         />
 
-        <h4 htmlFor="hospw" className={styles.pw}>병원비밀번호</h4>
+        <h4 className={styles.pw}>
+          <label htmlFor="enterprise-join-pw">병원비밀번호</label>
+        </h4>
         <input
-          type="pw"
-          id="pw"
+          type="password"
+          id="enterprise-join-pw"
           className={styles.hospw}
           value={enter.enterprisePw}
           required
+          autoComplete="new-password"
           placeholder="비밀번호"
-          onChange={(e) => {
-            setEnter({ ...enter, enterprisePw: e.target.value });
-          }}
+          onChange={handleChange('enterprisePw')}
         />
 
-        <h4 htmlFor="hospwToCheck" className={styles.pw}>병원비밀번호 확인</h4>
+        <h4 className={styles.pw}>
+          <label htmlFor="enterprise-join-pw-confirm">병원비밀번호 확인</label>
+        </h4>
         <input
-          type="pw"
-          id="pwToCheck"
+          type="password"
+          id="enterprise-join-pw-confirm"
           className={styles.hospw}
           value={enter.enterprisePwToCheck}
           required
+          autoComplete="new-password"
           placeholder="동일한 비밀번호를 입력해주세요."
-          onChange={(e) => {
-            setEnter({ ...enter, enterprisePwToCheck: e.target.value });
-          }}
-          onBlur={checkPw}
+          onChange={handleChange('enterprisePwToCheck')}
         />
 
-        <button type="submit" className={styles.joinbtn}>
+        <button type="submit" className={styles.joinbtn} disabled={isSubmitting}>
           JOIN
         </button>
       </form>
