@@ -5,12 +5,25 @@ export class GeoLocation {
   static EARTH_RADIUS_KM = 6371;
 
   constructor(lat, lng) {
-    this.lat = Number(lat);
-    this.lng = Number(lng);
+    this.lat =
+      lat === null || lat === undefined || String(lat).trim() === ''
+        ? Number.NaN
+        : Number(lat);
+    this.lng =
+      lng === null || lng === undefined || String(lng).trim() === ''
+        ? Number.NaN
+        : Number(lng);
   }
 
   isValid() {
-    return Number.isFinite(this.lat) && Number.isFinite(this.lng);
+    return (
+      Number.isFinite(this.lat) &&
+      Number.isFinite(this.lng) &&
+      this.lat >= -90 &&
+      this.lat <= 90 &&
+      this.lng >= -180 &&
+      this.lng <= 180
+    );
   }
 
   toPosition() {

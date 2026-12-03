@@ -64,6 +64,14 @@ img {
   display: block;
 }
 
+/* Preserve Kakao Maps tile & marker image dimensions inside zero-width overlay layers */
+[data-kakao-map] img,
+#react-kakao-maps-sdk-map-container img {
+  max-width: none;
+  height: revert;
+  display: revert;
+}
+
 a {
   color: inherit;
   text-decoration: none;

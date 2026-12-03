@@ -11,10 +11,10 @@ export const API_ENDPOINTS = Object.freeze({
 
 export const MAP_CONFIG = Object.freeze({
   DEFAULT_CENTER: Object.freeze({
-    lat: 37.450701,
-    lng: 126.570667,
+    lat: 37.3518,
+    lng: 126.7429,
   }),
-  DEFAULT_LEVEL: 3,
+  DEFAULT_LEVEL: 5,
   MARKER_ICONS: Object.freeze({
     CURRENT_LOCATION: '/img/cloca.gif',
     OPEN_HOSPITAL: '/img/start1.png',

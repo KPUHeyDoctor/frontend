@@ -30,6 +30,14 @@ describe('GeoLocation', () => {
     expect(a.distanceKmTo(c)).toBeGreaterThan(30);
     expect(a.distanceKmTo(c)).toBeLessThan(45);
   });
+
+  test('rejects null, empty, and out-of-range coordinates', () => {
+    expect(new GeoLocation(null, null).isValid()).toBe(false);
+    expect(new GeoLocation('', '126.7').isValid()).toBe(false);
+    expect(new GeoLocation(95, 126.7).isValid()).toBe(false);
+    expect(new GeoLocation(37.4, 200).isValid()).toBe(false);
+    expect(new GeoLocation('37.450701', '126.570667').isValid()).toBe(true);
+  });
 });
 
 describe('Hospital', () => {

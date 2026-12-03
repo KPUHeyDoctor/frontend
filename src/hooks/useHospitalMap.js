@@ -8,7 +8,16 @@ import { useGeolocation } from './useGeolocation';
  * and selected hospital modal detail fetching with AbortController cleanup.
  */
 export function useHospitalMap({ highlightNearest = false } = {}) {
-  const { center, isLoading } = useGeolocation();
+  const {
+    center,
+    isLoading,
+    isLocating,
+    hasLocation,
+    errorMessage: geoErrorMessage,
+    locateSeq,
+    manualLocateSeq,
+    refreshLocation,
+  } = useGeolocation();
   const [hospitals, setHospitals] = useState([]);
   const [showMarkers, setShowMarkers] = useState(false);
   const [selectedHospital, setSelectedHospital] = useState(null);
@@ -42,12 +51,17 @@ export function useHospitalMap({ highlightNearest = false } = {}) {
     }
   }, []);
 
-  const selectHospitalByName = useCallback(async (hospitalName) => {
+  const selectHospitalByName = useCallback(async (hospitalName, fallbackHospital = null) => {
     detailAbortRef.current?.abort();
     const controller = new AbortController();
     detailAbortRef.current = controller;
 
     setErrorMessage('');
+    if (fallbackHospital) {
+      setSelectedHospital(fallbackHospital);
+      setIsModalOpen(true);
+    }
+
     try {
       const detail = await hospitalService.fetchDetailByName(hospitalName, {
         signal: controller.signal,
@@ -57,7 +71,7 @@ export function useHospitalMap({ highlightNearest = false } = {}) {
         setIsModalOpen(true);
       }
     } catch (error) {
-      if (error?.code !== 'REQUEST_CANCELED') {
+      if (error?.code !== 'REQUEST_CANCELED' && !fallbackHospital) {
         setErrorMessage(error?.message || '병원 상세 정보를 불러오지 못했습니다.');
       }
     }
@@ -78,6 +92,12 @@ export function useHospitalMap({ highlightNearest = false } = {}) {
   return {
     center,
     isLoading,
+    isLocating,
+    hasLocation,
+    geoErrorMessage,
+    locateSeq,
+    manualLocateSeq,
+    refreshLocation,
     hospitals,
     showMarkers,
     selectedHospital,

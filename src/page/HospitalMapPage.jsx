@@ -29,7 +29,7 @@ function HospitalMapPage() {
         <>
           <Header />
           <div style={{ paddingTop: 'calc(var(--header-height) + var(--safe-top) + 8px)' }}>
-            <KakaoMap />
+            <KakaoMap initialCategory={initialCategory} />
           </div>
         </>
       }

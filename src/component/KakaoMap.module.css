@@ -47,13 +47,134 @@
   font-weight: 700;
 }
 
-.map {
+.mapContainer {
+  position: relative;
   width: min(92%, 1280px);
   height: clamp(420px, 66vh, 760px);
   margin: 0 auto 36px;
   border-radius: var(--radius-md);
   overflow: hidden;
   box-shadow: var(--shadow-sm);
+  background-color: #e9eff6;
+}
+
+.map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.statusToast {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 15;
+  max-width: calc(100% - 32px);
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  background-color: rgba(15, 23, 42, 0.88);
+  color: #ffffff;
+  font-size: 13px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.mapFallback {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.mapFallbackCard {
+  width: 100%;
+  max-width: 380px;
+  padding: 22px 20px;
+  border-radius: var(--radius-md);
+  background-color: rgba(255, 255, 255, 0.96);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-md);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.mapFallbackTitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.mapFallbackText,
+.mapFallbackDetail {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--color-text-muted);
+  word-break: keep-all;
+}
+
+.mapRetryBtn {
+  margin-top: 6px;
+  min-height: 40px;
+  padding: 8px 20px;
+  border: none;
+  border-radius: 999px;
+  background-color: var(--color-primary);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mapRetryBtn:hover {
+  background-color: var(--color-primary-dark);
+}
+
+.gpsBtn {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 16;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background-color: #ffffff;
+  color: var(--color-text);
+  box-shadow: var(--shadow-md);
+  cursor: pointer;
+  transition: transform 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+}
+
+.gpsBtnActive {
+  color: var(--color-primary);
+}
+
+.gpsBtn:hover:not(:disabled) {
+  background-color: var(--color-surface);
+}
+
+.gpsBtn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.gpsBtn:disabled {
+  opacity: 0.65;
+  cursor: wait;
 }
 
 .modal {
@@ -174,7 +295,7 @@
     border-color: #e2e8f0;
   }
 
-  .map {
+  .mapContainer {
     width: 94%;
     height: clamp(380px, 60vh, 560px);
     margin-bottom: 24px;
@@ -183,7 +304,7 @@
 
 @media (max-width: 480px) {
   .hoslist,
-  .map {
+  .mapContainer {
     width: 100%;
     border-radius: 0;
   }

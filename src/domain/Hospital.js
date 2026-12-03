@@ -81,7 +81,7 @@ export class Hospital {
 
   static fromApiDto(dto = {}) {
     return new Hospital({
-      id: dto.id ?? dto.hospitalId,
+      id: dto.HOS_ID ?? dto.id ?? dto.hospitalId,
       name: dto.BIZPLC_NM ?? dto.name ?? '',
       lat: dto.REFINE_WGS84_LAT ?? dto.lat,
       lng: dto.REFINE_WGS84_LOGT ?? dto.lng,

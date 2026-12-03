@@ -1,12 +1,19 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import React from 'react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { BANNER_SLOTS } from './config/banners';
+import { HOSPITAL_CATEGORY_LIST } from './config/constants';
 import { ROUTES } from './config/routes';
 import { DeviceDetector, VIEW_OVERRIDE_STORAGE_KEY } from './core/DeviceDetector';
+import { Hospital } from './domain/Hospital';
+import { useGeolocation } from './hooks/useGeolocation';
+import { useKakaoMapSdk } from './hooks/useKakaoMapSdk';
+import { hospitalService } from './services';
 import ResponsiveView from './component/adaptive/ResponsiveView';
 import MobileAppShell from './component/mobile/MobileAppShell';
 import MobileDoctorSelectView from './component/mobile/MobileDoctorSelectView';
 import MobileHomeView from './component/mobile/MobileHomeView';
+import MobileMapView from './component/mobile/MobileMapView';
 import MobileMyPageView from './component/mobile/MobileMyPageView';
 import MobileTimeSelectView from './component/mobile/MobileTimeSelectView';
 
@@ -227,5 +234,240 @@ describe('ResponsiveView & MobileAppShell', () => {
     expect(alertSpy).toHaveBeenCalledTimes(1);
     expect(screen.getByText('마이페이지')).toBeInTheDocument();
     alertSpy.mockRestore();
+  });
+});
+
+function KakaoSdkProbe({ appKey }) {
+  const sdk = useKakaoMapSdk(appKey);
+  return (
+    <div>
+      <span data-testid="sdk-status">{sdk.status}</span>
+      <span data-testid="sdk-error">{sdk.errorMessage}</span>
+    </div>
+  );
+}
+
+function GeolocationProbe() {
+  const geo = useGeolocation();
+  return (
+    <div>
+      <span data-testid="geo-loading">{String(geo.isLoading)}</span>
+      <span data-testid="geo-has-location">{String(geo.hasLocation)}</span>
+      <span data-testid="geo-lat">{geo.center.lat}</span>
+      <span data-testid="geo-error">{geo.errorMessage || ''}</span>
+      <button type="button" onClick={geo.refreshLocation}>
+        retry-gps
+      </button>
+    </div>
+  );
+}
+
+describe('Kakao Map SDK & GPS Geolocation', () => {
+  const originalKakao = window.kakao;
+  const originalGeolocation = navigator.geolocation;
+
+  afterEach(() => {
+    window.kakao = originalKakao;
+    Object.defineProperty(navigator, 'geolocation', {
+      configurable: true,
+      value: originalGeolocation,
+    });
+    document.querySelectorAll('#heydoctor-kakao-maps-sdk').forEach((node) => node.remove());
+    jest.restoreAllMocks();
+  });
+
+  test('useKakaoMapSdk initializes autoload=false SDK via window.kakao.maps.load()', async () => {
+    window.kakao = {
+      maps: {
+        load: jest.fn((callback) => {
+          window.kakao.maps.Map = jest.fn();
+          window.kakao.maps.LatLng = jest.fn();
+          callback();
+        }),
+      },
+    };
+
+    render(<KakaoSdkProbe appKey="abc1234567890" />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('sdk-status')).toHaveTextContent('ready');
+    });
+    expect(window.kakao.maps.load).toHaveBeenCalledTimes(1);
+  });
+
+  test('useKakaoMapSdk reports actionable error when API key is missing', async () => {
+    delete window.kakao;
+
+    render(<KakaoSdkProbe appKey="" />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('sdk-status')).toHaveTextContent('error');
+    });
+    expect(screen.getByTestId('sdk-error')).toHaveTextContent('REACT_APP_KAKAO_MAP_APP_KEY');
+  });
+
+  test('useGeolocation falls back to standard accuracy on timeout and resolves coordinates', async () => {
+    const getCurrentPosition = jest
+      .fn()
+      .mockImplementationOnce((_success, error) => {
+        error({ code: 3, message: 'Timeout expired' });
+      })
+      .mockImplementationOnce((success) => {
+        success({ coords: { latitude: 37.3402, longitude: 126.7335 } });
+      });
+
+    Object.defineProperty(navigator, 'geolocation', {
+      configurable: true,
+      value: { getCurrentPosition },
+    });
+
+    render(<GeolocationProbe />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('geo-loading')).toHaveTextContent('false');
+    });
+    expect(screen.getByTestId('geo-has-location')).toHaveTextContent('true');
+    expect(screen.getByTestId('geo-lat')).toHaveTextContent('37.3402');
+    expect(getCurrentPosition).toHaveBeenCalledTimes(2);
+    expect(getCurrentPosition.mock.calls[0][2]).toEqual(
+      expect.objectContaining({ enableHighAccuracy: true, timeout: 4000 })
+    );
+    expect(getCurrentPosition.mock.calls[1][2]).toEqual(
+      expect.objectContaining({ enableHighAccuracy: false, timeout: 4000 })
+    );
+  });
+
+  test('MobileMapView renders GPS button and actionable fallback UI when Kakao SDK is unavailable', async () => {
+    delete window.kakao;
+    jest.spyOn(hospitalService, 'fetchByCategory').mockResolvedValue([]);
+
+    const getCurrentPosition = jest.fn((_success, error) => {
+      error({ code: 1, message: 'User denied Geolocation' });
+    });
+    Object.defineProperty(navigator, 'geolocation', {
+      configurable: true,
+      value: { getCurrentPosition },
+    });
+
+    await act(async () => {
+      render(
+        <MemoryRouter initialEntries={[ROUTES.MAP]}>
+          <MobileMapView categories={HOSPITAL_CATEGORY_LIST} initialCategory="all" />
+        </MemoryRouter>
+      );
+    });
+
+    expect(screen.getByRole('button', { name: '현재 위치로 이동' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /목록 보기/ })).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent('카카오맵을 표시할 수 없습니다');
+    });
+  });
+
+  test('MobileMapView mounts StrictMode-safe KakaoMapCanvas and opens detail sheet on marker click', async () => {
+    const markerListeners = new Map();
+    const createdMarkers = [];
+    const createdMapElements = [];
+
+    window.kakao = {
+      maps: {
+        load: (cb) => cb(),
+        LatLng: function LatLng(lat, lng) {
+          this.lat = lat;
+          this.lng = lng;
+        },
+        Size: function Size(width, height) {
+          this.width = width;
+          this.height = height;
+        },
+        MarkerImage: function MarkerImage(src, size) {
+          this.src = src;
+          this.size = size;
+        },
+        Map: function Map(el, opts) {
+          createdMapElements.push(el);
+          this.el = el;
+          this.opts = opts;
+          this.setDraggable = jest.fn();
+          this.setZoomable = jest.fn();
+          this.relayout = jest.fn();
+          this.panTo = jest.fn();
+        },
+        Marker: function Marker(opts) {
+          this.opts = opts;
+          this.map = opts.map;
+          this.setMap = jest.fn((nextMap) => {
+            this.map = nextMap;
+          });
+          createdMarkers.push(this);
+        },
+        event: {
+          addListener: jest.fn((target, eventName, handler) => {
+            if (eventName === 'click') {
+              markerListeners.set(target, handler);
+            }
+          }),
+          removeListener: jest.fn((target, eventName) => {
+            if (eventName === 'click') {
+              markerListeners.delete(target);
+            }
+          }),
+        },
+      },
+    };
+
+    const sampleHospital = new Hospital({
+      id: 6,
+      name: '대원병원',
+      lat: 37.3444172,
+      lng: 126.7381937,
+      businessHours: '09:00~22:00',
+      address: '경기도 시흥시 중심상가4길 10',
+      phone: '031-432-0345',
+    });
+
+    jest.spyOn(hospitalService, 'fetchByCategory').mockResolvedValue([sampleHospital]);
+    jest.spyOn(hospitalService, 'fetchDetailByName').mockResolvedValue(sampleHospital);
+
+    Object.defineProperty(navigator, 'geolocation', {
+      configurable: true,
+      value: {
+        getCurrentPosition: (success) =>
+          success({ coords: { latitude: 37.344, longitude: 126.738 } }),
+      },
+    });
+
+    await act(async () => {
+      render(
+        <React.StrictMode>
+          <MemoryRouter initialEntries={[ROUTES.MAP]}>
+            <MobileMapView categories={HOSPITAL_CATEGORY_LIST} initialCategory="all" />
+          </MemoryRouter>
+        </React.StrictMode>
+      );
+    });
+
+    const canvasHost = screen.getByTestId('kakao-map-canvas');
+    expect(canvasHost.children).toHaveLength(1);
+    expect(createdMapElements[0]).not.toBe(createdMapElements[createdMapElements.length - 1]);
+
+    const activeHospitalMarker = createdMarkers.find(
+      (marker) => marker.opts.title === '대원병원' && marker.map !== null
+    );
+    expect(activeHospitalMarker).toBeDefined();
+    expect(activeHospitalMarker.opts.clickable).toBe(true);
+
+    const clickHandler = markerListeners.get(activeHospitalMarker);
+    expect(typeof clickHandler).toBe('function');
+
+    await act(async () => {
+      clickHandler();
+    });
+
+    await waitFor(() => {
+      expect(screen.getByRole('dialog', { name: '대원병원' })).toBeInTheDocument();
+    });
+    expect(screen.getByText('경기도 시흥시 중심상가4길 10')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '이 병원 예약하기' })).toBeInTheDocument();
   });
 });

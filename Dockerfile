@@ -25,6 +25,6 @@ WORKDIR /frontend
 COPY --from=builder --chown=node:node /frontend/build /frontend/build
 
 USER node
-EXPOSE 34812
+EXPOSE 3000
 
 CMD ["sh", "-c", "echo 'Frontend static bundle ready at /frontend/build' && sleep infinity"]
