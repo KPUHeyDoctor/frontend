@@ -1,68 +1,88 @@
 .bg {
-  width: 60%;
-  height: 600px;
-  padding-top: 60px;
-  margin: 0 auto;
-  background-color: #F8FBFB;
-}
-.bg .log {
+  width: min(92%, 680px);
+  min-height: calc(100vh - var(--header-height) - var(--safe-top));
+  margin: calc(var(--header-height) + var(--safe-top)) auto 0;
+  padding: clamp(32px, 6vh, 64px) 20px 48px;
+  background-color: var(--color-surface);
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  margin: 0 auto;
 }
 
-.bg .id {
-  display: flex;
-  align-items: left;
-  margin-bottom: 0;
-  margin-left: 35%;
-}
-.bg .hosid {
+.log {
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-left: 35%;
-  width: 30%;
-  height: 25px;
-  border: 1px;
-}
-.bg .hosid:focus {
-  outline: none;
+  margin-bottom: 24px;
 }
 
-.bg .pw {
-  display: flex;
-  align-items: left;
-  margin-bottom: 0;
-  margin-left: 35%;
-}
-.bg .hospw {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-left: 35%;
-  width: 30%;
-  height: 25px;
-  border: 1px;
-}
-.bg .hospw:focus {
-  outline: none;
+.log img {
+  max-width: min(100%, 220px);
 }
 
-.bg .logbtn{
+.bg form {
+  width: 100%;
+  max-width: 400px;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0 auto;
-  margin-top: 40px;
-  width: 100px;
-  height: 25px;
-  border: 1px;
+  flex-direction: column;
+}
+
+.id,
+.pw {
+  margin: 14px 0 6px;
   font-size: 14px;
-  font-weight: bold;
+  font-weight: 600;
+  color: var(--color-text);
 }
 
-input::placeholder {
-  color: lightgray;
+.hosid,
+.hospw {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: #ffffff;
+  font-size: 15px;
+}
+
+.hosid:focus,
+.hospw:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+
+.logbtn {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 28px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-primary);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.logbtn:hover:not(:disabled) {
+  background-color: var(--color-primary-dark);
+}
+
+.logbtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.bg input::placeholder {
+  color: #9ca3af;
+}
+
+@media (max-width: 640px) {
+  .bg {
+    width: 100%;
+    padding: 28px 16px 40px;
+  }
 }

@@ -1,14 +1,55 @@
 .enterdiv {
+  width: min(92%, 760px);
+  min-height: calc(100vh - var(--header-height) - var(--safe-top));
+  margin: calc(var(--header-height) + var(--safe-top)) auto 0;
+  padding: clamp(28px, 5vh, 56px) 20px 48px;
+  background-color: var(--color-surface);
   display: flex;
-  justify-content: center;
+  flex-direction: column;
   align-items: center;
-  margin-top: 300px;
+}
+
+.enterdiv > div {
+  width: 100%;
+  max-width: 600px;
+}
+
+.enterdiv h1 {
+  margin: 0 0 20px;
+  text-align: center;
+  font-size: clamp(1.2rem, 3vw, 1.6rem);
+  word-break: keep-all;
+}
+
+.enterdiv ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .enterlist {
   display: flex;
   flex-direction: column;
-  list-style: none;
-  justify-content: center;
-  align-items: center;
+  gap: 6px;
+  padding: 16px;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+}
+
+.enterlist p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-text);
+}
+
+@media (max-width: 640px) {
+  .enterdiv {
+    width: 100%;
+    padding: 24px 16px 40px;
+  }
 }
